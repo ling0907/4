@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>智能数据可视化分析平台</title>
+    <script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <!-- 顶部导航栏 -->
+        <nav class="navbar">
+            <div class="nav-header">
+                <h1><i class="fas fa-chart-line"></i> 智能数据可视化分析平台</h1>
+                <div class="theme-toggle">
+                    <button onclick="toggleTheme()">
+                        <i class="fas fa-moon"></i> 主题切换
+                    </button>
+                </div>
+            </div>
+            <div class="nav-buttons">
+                <button class="nav-btn active" onclick="switchPage('exchange')">
+                    <i class="fas fa-money-bill-wave"></i> 汇率走势
+                </button>
+                <button class="nav-btn" onclick="switchPage('sales')">
+                    <i class="fas fa-shopping-cart"></i> 销售额对比
+                </button>
+                <button class="nav-btn" onclick="switchPage('scatter')">
+                    <i class="fas fa-braille"></i> 散点分析
+                </button>
+                <button class="nav-btn" onclick="switchPage('temperature')">
+                    <i class="fas fa-thermometer-half"></i> 温度走势
+                </button>
+                <button class="nav-btn" onclick="switchPage('function')">
+                    <i class="fas fa-function"></i> 函数图表
+                </button>
+                <button class="nav-btn" onclick="switchPage('data-import')">
+                    <i class="fas fa-file-import"></i> 数据导入
+                </button>
+            </div>
+        </nav>
+
+        <!-- 汇率走势页面 -->
+        <div id="exchange-page" class="page active">
+            <div class="page-header">
+                <h2><i class="fas fa-money-bill-wave"></i> 汇率走势分析</h2>
+                <p class="page-description">分析2017年与2019年7月美元/人民币汇率变化趋势，对比不同年份的汇率波动情况</p>
+            </div>
+            <div class="chart-container">
+                <div class="chart-header">
+                    <div class="chart-title">2017年7月与2019年7月美元/人民币汇率走势对比</div>
+                    <div class="chart-actions">
+                        <button class="action-btn" onclick="downloadChart('exchange-rate-chart', '汇率走势图')">
+                            <i class="fas fa-download"></i> 导出
+                        </button>
+                    </div>
+                </div>
+                <div class="controls">
+                    <button class="control-btn" onclick="toggleLine('2017')">
+                        <i class="fas fa-eye"></i> 切换2017年数据
+                    </button>
+                    <button class="control-btn" onclick="toggleLine('2019')">
+                        <i class="fas fa-eye"></i> 切换2019年数据
+                    </button>
+                    <button class="control-btn" onclick="resetView()">
+                        <i class="fas fa-sync"></i> 重置视图
+                    </button>
+                    <button class="control-btn" onclick="showExchangeStats()">
+                        <i class="fas fa-chart-bar"></i> 显示统计
+                    </button>
+                </div>
+                <div id="exchange-rate-chart" class="chart"></div>
+                <div class="chart-insights" id="exchange-insights">
+                    <h4><i class="fas fa-lightbulb"></i> 分析洞察</h4>
+                    <p>• 2019年汇率整体高于2017年，反映人民币相对贬值趋势</p>
+                    <p>• 两个年份的汇率在月中都出现了明显的波动</p>
+                    <p>• 2017年汇率波动相对平缓，2019年波动更加剧烈</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 销售额对比页面 -->
+        <div id="sales-page" class="page">
+            <div class="page-header">
+                <h2><i class="fas fa-shopping-cart"></i> 产品销售分析</h2>
+                <p class="page-description">对比产品A与产品C在不同季度的销售表现，分析产品市场表现差异</p>
+            </div>
+            <div class="chart-container">
+                <div class="chart-header">
+                    <div class="chart-title">产品A与产品C季度销售额对比分析</div>
+                    <div class="chart-actions">
+                        <button class="action-btn" onclick="downloadChart('sales-chart', '销售额对比图')">
+                            <i class="fas fa-download"></i> 导出
+                        </button>
+                    </div>
+                </div>
+                <div class="controls">
+                    <button class="control-btn" onclick="toggleProduct('A')">
+                        <i class="fas fa-eye"></i> 切换产品A
+                    </button>
+                    <button class="control-btn" onclick="toggleProduct('C')">
+                        <i class="fas fa-eye"></i> 切换产品C
+                    </button>
+                    <button class="control-btn" onclick="showFillArea()">
+                        <i class="fas fa-layer-group"></i> 显示填充区域
+                    </button>
+                    <button class="control-btn" onclick="resetSalesView()">
+                        <i class="fas fa-sync"></i> 重置视图
+                    </button>
+                    <button class="control-btn" onclick="showSalesComparison()">
+                        <i class="fas fa-balance-scale"></i> 对比分析
+                    </button>
+                </div>
+                <div id="sales-chart" class="chart"></div>
+                <div class="chart-insights" id="sales-insights">
+                    <h4><i class="fas fa-lightbulb"></i> 分析洞察</h4>
+                    <p>• 产品A在第3季度达到销售峰值，明显高于其他季度</p>
+                    <p>• 产品C整体销售额较低，但在第2、3季度有明显增长</p>
+                    <p>• 两个产品在第4季度都出现销售下滑</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 散点图页面 -->
+        <div id="scatter-page" class="page">
+            <div class="page-header">
+                <h2><i class="fas fa-braille"></i> 数据分布分析</h2>
+                <p class="page-description">通过散点图分析数据分布特征，识别数据聚类和异常值</p>
+            </div>
+            <div class="chart-container">
+                <div class="chart-header">
+                    <div class="chart-title">随机数据点分布可视化</div>
+                    <div class="chart-actions">
+                        <button class="action-btn" onclick="downloadChart('scatter-chart', '散点图')">
+                            <i class="fas fa-download"></i> 导出
+                        </button>
+                    </div>
+                </div>
+                <div class="controls">
+                    <button class="control-btn" onclick="regeneratePoints()">
+                        <i class="fas fa-redo"></i> 重新生成随机点
+                    </button>
+                    <button class="control-btn" onclick="changeColorMap()">
+                        <i class="fas fa-palette"></i> 切换颜色映射
+                    </button>
+                    <button class="control-btn" onclick="changePointSize()">
+                        <i class="fas fa-expand"></i> 调整点大小
+                    </button>
+                    <button class="control-btn" onclick="addRegressionLine()">
+                        <i class="fas fa-chart-line"></i> 添加趋势线
+                    </button>
+                </div>
+                <div id="scatter-chart" class="chart"></div>
+                <div class="chart-insights">
+                    <h4><i class="fas fa-lightbulb"></i> 分析洞察</h4>
+                    <p>• 散点图显示数据的随机分布特征</p>
+                    <p>• 颜色映射帮助识别数据的密度分布</p>
+                    <p>• 可通过调整参数观察不同的数据分布模式</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 温度走势页面 -->
+        <div id="temperature-page" class="page">
+            <div class="page-header">
+                <h2><i class="fas fa-thermometer-half"></i> 气象数据分析</h2>
+                <p class="page-description">分析未来15天气温变化趋势，识别温度极值和变化规律</p>
+            </div>
+            <div class="chart-container">
+                <div class="chart-header">
+                    <div class="chart-title">未来15天温度变化趋势预测</div>
+                    <div class="chart-actions">
+                        <button class="action-btn" onclick="downloadChart('temperature-chart', '温度走势图')">
+                            <i class="fas fa-download"></i> 导出
+                        </button>
+                    </div>
+                </div>
+                <div class="controls">
+                    <button class="control-btn" onclick="toggleTemperature('max')">
+                        <i class="fas fa-fire"></i> 切换最高温度
+                    </button>
+                    <button class="control-btn" onclick="toggleTemperature('min')">
+                        <i class="fas fa-snowflake"></i> 切换最低温度
+                    </button>
+                    <button class="control-btn" onclick="highlightMaxTemp()">
+                        <i class="fas fa-star"></i> 高亮最高温度
+                    </button>
+                    <button class="control-btn" onclick="showTempStats()">
+                        <i class="fas fa-chart-bar"></i> 温度统计
+                    </button>
+                    <button class="control-btn" onclick="addComfortZone()">
+                        <i class="fas fa-home"></i> 舒适区域
+                    </button>
+                </div>
+                <div id="temperature-chart" class="chart"></div>
+                <div class="chart-insights">
+                    <h4><i class="fas fa-lightbulb"></i> 分析洞察</h4>
+                    <p>• 第3-5天出现温度峰值，随后逐渐下降</p>
+                    <p>• 温差在第7-10天较为明显</p>
+                    <p>• 整体温度呈现先升后降的趋势</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 函数图表页面 -->
+        <div id="function-page" class="page">
+            <div class="page-header">
+                <h2><i class="fas fa-function"></i> 数学函数可视化</h2>
+                <p class="page-description">探索不同数学函数的图形特征，理解函数性质和行为</p>
+            </div>
+            <div class="chart-container">
+                <div class="chart-header">
+                    <div class="chart-title">数学函数图形可视化</div>
+                    <div class="chart-actions">
+                        <button class="action-btn" onclick="downloadChart('parabola-chart', '函数图表')">
+                            <i class="fas fa-download"></i> 导出
+                        </button>
+                    </div>
+                </div>
+                <div class="controls">
+                    <button class="control-btn" onclick="changeFunction()">
+                        <i class="fas fa-sync"></i> 切换函数类型
+                    </button>
+                    <button class="control-btn" onclick="changeFunctionStyle()">
+                        <i class="fas fa-paint-brush"></i> 切换样式
+                    </button>
+                    <button class="control-btn" onclick="adjustFunctionRange()">
+                        <i class="fas fa-expand-arrows-alt"></i> 调整范围
+                    </button>
+                    <button class="control-btn" onclick="addDerivative()">
+                        <i class="fas fa-wave-square"></i> 显示导数
+                    </button>
+                </div>
+                <div id="parabola-chart" class="chart"></div>
+                <div class="chart-insights">
+                    <h4><i class="fas fa-lightbulb"></i> 分析洞察</h4>
+                    <p>• 不同函数类型展示不同的数学特性</p>
+                    <p>• 二次函数呈现对称的抛物线形状</p>
+                    <p>• 三角函数展示周期性波动特征</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 数据导入页面 -->
+        <div id="data-import-page" class="page">
+            <div class="page-header">
+                <h2><i class="fas fa-file-import"></i> 数据导入与管理</h2>
+                <p class="page-description">上传和管理您的数据文件，支持多种格式的数据导入和可视化</p>
+            </div>
+            
+            <div class="data-import-container">
+                <div class="upload-section">
+                    <div class="upload-card">
+                        <div class="upload-header">
+                            <i class="fas fa-cloud-upload-alt"></i>
+                            <h3>上传数据文件</h3>
+                        </div>
+                        <div class="upload-area" id="uploadArea">
+                            <i class="fas fa-file-excel"></i>
+                            <p>拖放Excel/CSV文件到这里，或点击选择文件</p>
+                            <input type="file" id="fileInput" accept=".xlsx,.xls,.csv" hidden>
+                            <button class="upload-btn" onclick="document.getElementById('fileInput').click()">
+                                选择文件
+                            </button>
+                        </div>
+                        <div class="file-info" id="fileInfo"></div>
+                    </div>
+
+                    <div class="data-preview">
+                        <h4><i class="fas fa-table"></i> 数据预览</h4>
+                        <div class="preview-table" id="previewTable">
+                            <p>上传文件后，数据将在这里显示</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="import-options">
+                    <h4><i class="fas fa-cog"></i> 导入选项</h4>
+                    <div class="options-grid">
+                        <div class="option-card">
+                            <i class="fas fa-chart-line"></i>
+                            <h5>折线图数据</h5>
+                            <p>时间序列数据可视化</p>
+                            <button class="option-btn" onclick="applyLineChartTemplate()">应用模板</button>
+                        </div>
+                        <div class="option-card">
+                            <i class="fas fa-chart-bar"></i>
+                            <h5>柱状图数据</h5>
+                            <p>分类数据对比分析</p>
+                            <button class="option-btn" onclick="applyBarChartTemplate()">应用模板</button>
+                        </div>
+                        <div class="option-card">
+                            <i class="fas fa-braille"></i>
+                            <h5>散点图数据</h5>
+                            <p>分布关系分析</p>
+                            <button class="option-btn" onclick="applyScatterTemplate()">应用模板</button>
+                        </div>
+                        <div class="option-card">
+                            <i class="fas fa-sliders-h"></i>
+                            <h5>自定义设置</h5>
+                            <p>高级数据配置</p>
+                            <button class="option-btn" onclick="showCustomSettings()">配置</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="api-section">
+                    <h4><i class="fas fa-plug"></i> API数据接口</h4>
+                    <div class="api-controls">
+                        <input type="text" id="apiUrl" placeholder="输入API接口URL" class="api-input">
+                        <button class="api-btn" onclick="fetchAPIData()">
+                            <i class="fas fa-download"></i> 获取数据
+                        </button>
+                        <button class="api-btn secondary" onclick="testMockAPI()">
+                            <i class="fas fa-vial"></i> 测试模拟数据
+                        </button>
+                    </div>
+                    <div class="api-response" id="apiResponse"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 加载脚本 -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script src="data-api.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
